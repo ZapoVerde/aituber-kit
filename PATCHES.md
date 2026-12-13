@@ -1,0 +1,63 @@
+# aituber-kit Patch Changelog
+
+Authoritative ledger of local source patches carried on top of upstream
+AITuberKit.
+
+Each active patch lives on its own branch based directly on the upstream tag it
+modifies. The integration branch `aituber-patched` cherry-picks every still-active
+patch. Deployment files (`Dockerfile`, `.dockerignore` changes) live on the
+integration branch only; they are not upstream source patches.
+
+---
+
+## Base
+
+- Upstream: <https://github.com/tegnike/aituber-kit>
+- Base tag: `v2.82.0` (`2ed70501`, 2026-11-23)
+- Fork: `ZapoVerde/aituber-kit`
+- Integration branch: `aituber-patched`
+
+---
+
+## Active patches
+
+### `fix/strip-vercel-analytics` — remove the Vercel Analytics client
+
+- **Branch:** `fix/strip-vercel-analytics` (based on `v2.82.0`)
+- **Files:** `src/pages/_app.tsx`
+- **Change:** drop the `@vercel/analytics/react` import and the `<Analytics />`
+  mount from the app shell.
+- **Why:** upstream mounts the client unconditionally. Off Vercel it resolves to
+  a relative `/_vercel/insights/script.js` on our own origin, so it 404s instead
+  of reporting, but a self-hosted companion should not ship an analytics client
+  that cannot be disabled from config.
+- **Dependency note:** `@vercel/analytics` stays in `package.json` so
+  `package-lock.json` remains in sync with `npm ci`. Nothing imports it, so it is
+  removed from the bundle by tree-shaking.
+- **Verification:** `npm run build` succeeds; `grep -r "@vercel/analytics" src`
+  returns nothing; the built pages contain no `/_vercel/insights` request.
+
+---
+
+## Adding a patch
+
+1. `git fetch upstream --tags` and identify the exact base tag/commit.
+2. Branch from that upstream commit, never from `aituber-patched`:
+   `git checkout -b fix/<name> v2.82.0`.
+3. Implement and verify exactly one local deviation.
+4. Commit and push the independent branch to `origin`.
+5. Cherry-pick it into `aituber-patched`.
+6. Record it here.
+7. Rebuild the image and re-run the smoke check.
+
+## Updating upstream
+
+Treat an update as a fresh base, not a mechanical carry-forward. Review every
+ledger entry against the new tag, retire patches upstream has absorbed, and
+replay only what is still required. Rebase each patch branch onto the new tag,
+then rebuild `aituber-patched` from it.
+
+## License
+
+Upstream v2.x is a custom license: free for non-commercial use, commercial use
+requires a separate license. This fork inherits it unchanged.
