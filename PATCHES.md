@@ -37,6 +37,19 @@ integration branch only; they are not upstream source patches.
 - **Verification:** `npm run build` succeeds; `grep -r "@vercel/analytics" src`
   returns nothing; the built pages contain no `/_vercel/insights` request.
 
+### `fix/html-lang-from-config` — derive the document lang from config
+
+- **Branch:** `fix/html-lang-from-config` (based on `v2.82.0`)
+- **Files:** `src/pages/_document.tsx`
+- **Change:** `<Html lang="ja">` becomes
+  `<Html lang={process.env.NEXT_PUBLIC_SELECT_LANGUAGE || 'ja'}>`.
+- **Why:** the UI language already comes from `NEXT_PUBLIC_SELECT_LANGUAGE`
+  (store default `ja`), but the document always announced Japanese. With this
+  stack's env set to `en`, the page now reports `lang="en"` to screen readers
+  and search engines.
+- **Verification:** built HTML contains `<html lang="en">`; `npm run build`
+  succeeds.
+
 ---
 
 ## Adding a patch
