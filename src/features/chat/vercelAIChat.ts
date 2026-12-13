@@ -9,6 +9,7 @@ import {
 } from '@/features/constants/settings'
 import settingsStore from '../stores/settings'
 import { getSessionId } from '@/utils/sessionId'
+import { withOpenCodeSessionHeader } from './opencodeAuth'
 import type { AIChatResponseStreamOptions } from './aiChatFactory'
 
 // 推論/思考チャンクを通常テキストと区別するためのマーカー
@@ -136,7 +137,10 @@ export async function getVercelAIChatResponse(messages: Message[]) {
 
       Object.assign(requestData, {
         customApiUrl,
-        customApiHeaders,
+        customApiHeaders: withOpenCodeSessionHeader(
+          customApiHeaders,
+          customApiUrl
+        ),
         customApiBody,
         temperature,
         maxTokens,
@@ -227,7 +231,7 @@ export async function getVercelAIChatResponseStream(
 
     Object.assign(requestData, {
       customApiUrl,
-      customApiHeaders,
+      customApiHeaders: withOpenCodeSessionHeader(customApiHeaders, customApiUrl),
       customApiBody,
       temperature,
       maxTokens,
