@@ -2,7 +2,6 @@ import type { AppProps } from 'next/app'
 import dynamic from 'next/dynamic'
 import Head from 'next/head'
 import React from 'react'
-import { Analytics } from '@vercel/analytics/react'
 
 import '@/styles/globals.css'
 import '@/styles/themes.css'
@@ -25,7 +24,6 @@ export default function App({ Component, pageProps, router }: AppProps) {
       </Head>
       {router.pathname !== '/aituber' && <AppInitializer />}
       <Component {...pageProps} />
-      <Analytics />
     </>
   )
 }
