@@ -50,6 +50,23 @@ integration branch only; they are not upstream source patches.
 - **Verification:** built HTML contains `<html lang="en">`; `npm run build`
   succeeds.
 
+### `fix/opencode-session-header` — OpenCode inference auth
+
+- **Branch:** `fix/opencode-session-header` (based on `v2.82.0`)
+- **Files:** `src/features/chat/opencodeAuth.ts` (new),
+  `src/features/chat/vercelAIChat.ts`,
+  `src/__tests__/features/chat/opencodeAuth.test.ts` (new)
+- **Change:** for Custom API URLs on `opencode.ai/inference/*`, add a stable
+  `x-opencode-session` header when the caller has not supplied one.
+- **Why:** ports Dibbler's rule (`rowMapping.ts` / `modelRuntime.ts`): OpenCode
+  Go and Console reject inference requests without the header, and the id must
+  stay stable for routing and prompt caching.
+- **Session id:** `NEXT_PUBLIC_OPENCODE_SESSION_ID` wins; otherwise a UUID is
+  generated once and kept in localStorage. An explicit header in
+  `customApiHeaders` is preserved.
+- **Verification:** `npm run build`;
+  `npx jest src/__tests__/features/chat/opencodeAuth.test.ts`.
+
 ---
 
 ## Adding a patch
